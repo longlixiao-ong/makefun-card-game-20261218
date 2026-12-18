@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aetherbound — a deckbuilding card battler</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="sky" aria-hidden="true"></div>
+
+  <header id="hud" class="hidden">
+    <div class="hud-left">
+      <span id="hud-title">AETHERBOUND</span>
+      <span id="hud-wave" class="pill">Wave 1</span>
+      <span id="hud-score" class="pill gold">Score 0</span>
+    </div>
+    <div class="hud-right">
+      <button id="btn-deck" class="ghost" title="View your deck">Deck <b id="deck-count">0</b></button>
+      <button id="btn-sound" class="ghost" title="Toggle sound">Sound On</button>
+      <button id="btn-pause" class="ghost" title="Pause (Esc)">Pause</button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <!-- MENU -->
+    <section id="screen-menu" class="screen">
+      <div class="menu-card">
+        <div class="sigil" aria-hidden="true">&#10022;</div>
+        <h1 class="game-title">AETHERBOUND</h1>
+        <p class="tagline">Build a deck. Read the enemy's intent.<br>Chain your cards into combos and climb the endless spire.</p>
+        <div class="difficulty" role="radiogroup" aria-label="Difficulty">
+          <button class="diff" data-diff="story">Story<span>gentle foes, +healing</span></button>
+          <button class="diff selected" data-diff="normal">Normal<span>the intended climb</span></button>
+          <button class="diff" data-diff="nightmare">Nightmare<span>brutal foes, big score</span></button>
+        </div>
+        <button id="btn-start" class="big-cta">Begin the Climb</button>
+        <button id="btn-how" class="ghost wide">How to Play</button>
+        <p class="menu-foot">Mouse / touch: click a card &nbsp;&middot;&nbsp; Keys 1&ndash;9: play card &nbsp;&middot;&nbsp; E: end turn &nbsp;&middot;&nbsp; Esc: pause</p>
+        <p id="best-score" class="best"></p>
+      </div>
+      <div id="menu-fan" aria-hidden="true"></div>
+    </section>
+
+    <!-- BATTLE -->
+    <section id="screen-battle" class="screen hidden">
+      <div id="arena">
+        <div id="enemy-zone">
+          <div id="intent" class="intent"></div>
+          <div id="enemy" class="combatant enemy">
+            <div id="enemy-art" class="art"></div>
+            <div id="enemy-name" class="cname">Foe</div>
+            <div class="hpbar"><div id="enemy-hpfill" class="hpfill enemy-fill"></div><span id="enemy-hptext" class="hptext"></span></div>
+            <div id="enemy-status" class="statusrow"></div>
+          </div>
+        </div>
+
+        <div id="midline">
+          <div id="combo-meter"></div>
+          <div id="log" aria-live="polite"></div>
+        </div>
+
+        <div id="player-zone">
+          <div id="player" class="combatant player">
+            <div id="player-art" class="art">&#10022;</div>
+            <div class="cname">You, the Bound One</div>
+            <div class="hpbar"><div id="player-hpfill" class="hpfill player-fill"></div><span id="player-hptext" class="hptext"></span></div>
+            <div id="player-status" class="statusrow"></div>
+          </div>
+          <div id="energy-orb" title="Energy"><span id="energy-num">3</span><small>energy</small></div>
+          <div id="piles">
+            <div class="pile" id="draw-pile" title="Draw pile"><b id="draw-count">0</b><small>draw</small></div>
+            <div class="pile" id="discard-pile" title="Discard pile"><b id="discard-count">0</b><small>discard</small></div>
+          </div>
+          <button id="btn-end" class="end-turn">End Turn<br><small>(E)</small></button>
+        </div>
+      </div>
+      <div id="hand" aria-label="Your hand"></div>
+    </section>
+
+    <!-- REWARD -->
+    <section id="screen-reward" class="screen hidden">
+      <div class="panel">
+        <h2 id="reward-title">Victory!</h2>
+        <p id="reward-sub">Choose one card to add to your deck.</p>
+        <div id="reward-cards"></div>
+        <div class="reward-actions">
+          <button id="btn-skip" class="ghost">Skip &amp; heal 6</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME OVER -->
+    <section id="screen-over" class="screen hidden">
+      <div class="panel">
+        <h2 id="over-title">The spire claims you</h2>
+        <p id="over-stats"></p>
+        <button id="btn-again" class="big-cta">Climb Again</button>
+        <button id="btn-menu2" class="ghost wide">Back to Menu</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- OVERLAYS -->
+  <div id="overlay-how" class="overlay hidden">
+    <div class="panel scroll">
+      <h2>How to Play</h2>
+      <ul class="rules">
+        <li><b>Goal:</b> defeat foe after foe and climb as many waves as you can. Every 5th wave is a boss.</li>
+        <li><b>Energy:</b> you start each turn with 3 energy. Cards cost energy, shown in the orb on the card.</li>
+        <li><b>Intent:</b> the banner above the enemy shows exactly what it will do next turn. Plan around it.</li>
+        <li><b>Block:</b> shield points absorb damage first, then vanish at the start of your next turn.</li>
+        <li><b>Combo:</b> every card you play this turn raises your combo. Attack cards deal +1 damage per combo step already chained.</li>
+        <li><b>Status:</b> <span class="st vuln">Vulnerable</span> takes +50% damage, <span class="st weak">Weak</span> deals 25% less, <span class="st burn">Burn</span> ticks damage each turn, <span class="st str">Strength</span> adds damage to every hit.</li>
+        <li><b>Deckbuilding:</b> after each victory, draft 1 of 3 new cards (or skip to heal). Rarer cards are stronger.</li>
+        <li><b>Controls:</b> click / tap a card, or press 1&ndash;9. Press E or End Turn when done. Esc pauses.</li>
+      </ul>
+      <button class="big-cta close-overlay">Got It</button>
+    </div>
+  </div>
+
+  <div id="overlay-pause" class="overlay hidden">
+    <div class="panel">
+      <h2>Paused</h2>
+      <button id="btn-resume" class="big-cta">Resume</button>
+      <button id="btn-restart" class="ghost wide">Restart Run</button>
+      <button id="btn-quit" class="ghost wide">Quit to Menu</button>
+    </div>
+  </div>
+
+  <div id="overlay-deck" class="overlay hidden">
+    <div class="panel scroll wide-panel">
+      <h2>Your Deck <span id="deck-view-count"></span></h2>
+      <div id="deck-view"></div>
+      <button class="big-cta close-overlay">Close</button>
+    </div>
+  </div>
+
+  <div id="floaters" aria-hidden="true"></div>
+  <div id="banner" class="hidden" aria-hidden="true"></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
